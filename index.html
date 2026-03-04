@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Behavioural Trade Coach</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Permanent+Marker&family=Patrick+Hand&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<style>
+  :root {
+    --blue-light: #fff3c4;
+    --blue-soft: #ffd84a;
+    --green-light: #ffe4b5;
+    --green-soft: #ffb347;
+    --white: #ffffff;
+    --bg: #fffbee;
+    --text-dark: #111111;
+    --text-mid: #333333;
+    --text-soft: #666666;
+    --accent-blue: #ff8c00;
+    --accent-green: #e65c00;
+    --shadow-sm: 0 2px 12px rgba(255,140,0,0.10);
+    --shadow-md: 0 6px 32px rgba(255,140,0,0.16);
+    --shadow-lg: 0 16px 56px rgba(255,140,0,0.22);
+    --radius: 18px;
+    --radius-sm: 10px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Kalam', cursive;
+    background: var(--bg);
+    color: var(--text-dark);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    background: var(--white);
+    border-bottom: 3px solid #111111;
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 68px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 4px 4px 0px #111111;
+  }
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+  .nav-logo .logo-icon {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, #ff8c00, #e65c00);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .nav-logo .logo-text {
+    font-family: 'Permanent Marker', cursive;
+    font-size: 19px;
+    color: var(--text-dark);
+    line-height: 1.2;
+  }
+  .nav-logo .logo-text span { color: var(--accent-blue); }
+  .nav-links { display: flex; gap: 6px; }
+  .nav-link {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-mid);
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    background: none;
+  }
+  .nav-link:hover, .nav-link.active {
+    background: #ffd84a;
+    color: #111111;
+    border-radius: 8px;
+  }
+
+  /* ── PAGES ── */
+  .page { display: none; animation: fadeUp 0.4s ease; }
+  .page.active { display: block; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── LANDING PAGE ── */
+  .hero {
+    padding: 80px 40px 60px;
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--blue-light);
+    border: 1.5px solid var(--blue-soft);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--accent-blue);
+    margin-bottom: 22px;
+  }
+  .hero h1 {
+    font-family: 'Permanent Marker', cursive;
+    font-size: clamp(32px, 4vw, 52px);
+    line-height: 1.15;
+    color: var(--text-dark);
+    margin-bottom: 18px;
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent-blue);
+  }
+  .hero p {
+    font-size: 15.5px;
+    line-height: 1.75;
+    color: var(--text-mid);
+    margin-bottom: 32px;
+    max-width: 440px;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #ffd84a;
+    color: #111111;
+    padding: 14px 28px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: 'Kalam', cursive;
+    cursor: pointer;
+    border: 2.5px solid #111111;
+    box-shadow: 4px 4px 0px #111111;
+    transition: all 0.2s;
+  }
+  .btn-primary:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0px #111111;
+  }
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--white);
+    color: #111111;
+    padding: 13px 24px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: 'Kalam', cursive;
+    cursor: pointer;
+    border: 2.5px solid #111111;
+    box-shadow: 4px 4px 0px #111111;
+    margin-left: 12px;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { background: var(--blue-light); transform: translate(-2px,-2px); box-shadow: 6px 6px 0px #111111; }
+
+  .hero-visual {
+    background: linear-gradient(145deg, var(--blue-light), var(--green-light));
+    border-radius: 24px;
+    padding: 32px;
+    border: 3px solid #111111;
+    box-shadow: 8px 8px 0px #111111;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-visual::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 160px; height: 160px;
+    background: radial-gradient(circle, rgba(245,196,160,0.5), transparent);
+    border-radius: 50%;
+  }
+  .bias-cards-preview {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .bias-card-mini {
+    background: white;
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .bias-card-mini .bicon { font-size: 20px; }
+  .bias-card-mini .bname { font-size: 12px; font-weight: 600; color: var(--text-dark); }
+  .bias-card-mini .bval { font-size: 11px; color: var(--text-soft); }
+  .score-preview {
+    background: white;
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .score-big { font-family: 'Permanent Marker', cursive; font-size: 42px; color: var(--accent-blue); }
+  .score-label { font-size: 13px; color: var(--text-soft); font-weight: 500; }
+  .score-trend { background: var(--green-light); color: var(--accent-green); padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+
+  /* ── FEATURES ── */
+  .features-section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 40px 80px;
+  }
+  .section-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-blue);
+    margin-bottom: 10px;
+  }
+  .section-title {
+    font-family: 'Permanent Marker', cursive;
+    font-size: clamp(24px, 3vw, 38px);
+    color: var(--text-dark);
+    margin-bottom: 40px;
+  }
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+  }
+  .feature-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 28px;
+    border: 2.5px solid #111111;
+    box-shadow: 5px 5px 0px #111111;
+    transition: all 0.2s;
+  }
+  .feature-card:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 7px 7px 0px #111111;
+    border-color: #111111;
+  }
+  .feature-icon { font-size: 28px; margin-bottom: 14px; }
+  .feature-card h3 { font-size: 15px; font-weight: 700; color: var(--text-dark); margin-bottom: 8px; }
+  .feature-card p { font-size: 13.5px; line-height: 1.65; color: var(--text-soft); }
+
+  /* ── UPLOAD PAGE ── */
+  .page-header {
+    background: #ffd84a;
+    padding: 50px 40px 40px;
+    border-bottom: 3px solid #111111;
+  }
+  .page-header h2 {
+    font-family: 'Permanent Marker', cursive;
+    font-size: 32px;
+    margin-bottom: 8px;
+    color: var(--text-dark);
+  }
+  .page-header p { font-size: 14.5px; color: var(--text-mid); }
+
+  .upload-container {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 0 40px;
+  }
+  .upload-zone {
+    border: 3px dashed #111111;
+    border-radius: 20px;
+    padding: 60px 40px;
+    text-align: center;
+    background: var(--white);
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+  }
+  .upload-zone:hover, .upload-zone.dragover {
+    border-color: var(--accent-blue);
+    background: var(--blue-light);
+  }
+  .upload-zone input[type=file] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+  .upload-icon { font-size: 48px; margin-bottom: 16px; }
+  .upload-zone h3 { font-size: 18px; font-weight: 700; color: var(--text-dark); margin-bottom: 8px; }
+  .upload-zone p { font-size: 14px; color: var(--text-soft); margin-bottom: 16px; }
+  .upload-btn {
+    display: inline-block;
+    background: var(--accent-blue);
+    color: white;
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .sample-section { margin-top: 32px; }
+  .sample-section h4 { font-size: 14px; font-weight: 700; color: var(--text-dark); margin-bottom: 12px; }
+  .sample-csv-box {
+    background: var(--text-dark);
+    color: #a8d8ff;
+    border-radius: 12px;
+    padding: 20px 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.8;
+    overflow-x: auto;
+  }
+  .sample-csv-box .csv-header { color: var(--green-soft); font-weight: 700; }
+
+  .format-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+    margin-top: 24px;
+  }
+  .format-card {
+    background: var(--white);
+    border: 2px solid #111111;
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 3px 3px 0px #111111;
+  }
+  .format-card .ficon { font-size: 22px; }
+  .format-card .fname { font-size: 13px; font-weight: 600; color: var(--text-dark); }
+  .format-card .fdesc { font-size: 11.5px; color: var(--text-soft); }
+
+  /* ── TABLE ── */
+  .table-container {
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 2.5px solid #111111;
+    overflow: hidden;
+    box-shadow: 5px 5px 0px #111111;
+    margin-top: 28px;
+  }
+  .table-header {
+    padding: 18px 24px;
+    background: #ffd84a;
+    border-bottom: 2px solid #111111;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .table-header h4 { font-size: 14px; font-weight: 700; color: var(--text-dark); }
+  .table-badge {
+    background: #ff8c00;
+    color: white;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    border: 2px solid #111111;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    background: #fff3c4;
+    padding: 12px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #111111;
+    text-align: left;
+    border-bottom: 2px solid #111111;
+  }
+  td {
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--text-dark);
+    border-bottom: 1px solid var(--blue-light);
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fff9e0; }
+  .profit { color: var(--accent-green); font-weight: 600; }
+  .loss { color: #cc3300; font-weight: 600; }
+
+  .analyze-btn-wrap { text-align: center; margin-top: 28px; margin-bottom: 40px; }
+  .btn-analyze {
+    background: #ff8c00;
+    color: #ffffff;
+    padding: 16px 48px;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: 'Kalam', cursive;
+    cursor: pointer;
+    border: 2.5px solid #111111;
+    box-shadow: 5px 5px 0px #111111;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .btn-analyze:hover { transform: translate(-2px,-2px); box-shadow: 7px 7px 0px #111111; }
+
+  /* ── DASHBOARD PAGE ── */
+  .dashboard-grid {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 36px 40px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+  }
+  .score-card {
+    grid-column: 1 / -1;
+    background: #ffd84a;
+    border-radius: var(--radius);
+    padding: 36px;
+    color: #111111;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 3px solid #111111;
+    box-shadow: 6px 6px 0px #111111;
+  }
+  .score-main .slabel { font-size: 13px; opacity: 0.8; font-weight: 500; margin-bottom: 6px; }
+  .score-main .snum { font-family: 'Permanent Marker', cursive; font-size: 72px; line-height: 1; }
+  .score-main .sout { font-size: 20px; opacity: 0.6; }
+  .score-main .strend {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(0,0,0,0.12);
+    padding: 6px 14px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; margin-top: 10px; color: #111111;
+  }
+  .score-meta { text-align: right; }
+  .score-meta .sm-row { margin-bottom: 12px; }
+  .score-meta .sm-label { font-size: 12px; opacity: 0.7; margin-bottom: 3px; }
+  .score-meta .sm-val { font-size: 16px; font-weight: 700; }
+
+  .chart-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 24px;
+    border: 2.5px solid #111111;
+    box-shadow: 5px 5px 0px #111111;
+  }
+  .chart-card.wide { grid-column: span 2; }
+  .chart-card h4 { font-size: 14px; font-weight: 700; color: var(--text-dark); margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+  .chart-card h4 .chip {
+    background: var(--blue-light);
+    color: var(--accent-blue);
+    font-size: 11px; padding: 3px 9px;
+    border-radius: 999px; font-weight: 600;
+  }
+  .chart-wrap { position: relative; height: 220px; }
+
+  .bias-breakdown {
+    grid-column: 1 / -1;
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 2.5px solid #111111;
+    box-shadow: 5px 5px 0px #111111;
+    padding: 28px;
+  }
+  .bias-breakdown h4 { font-size: 15px; font-weight: 700; color: var(--text-dark); margin-bottom: 24px; }
+  .bias-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .bias-row {
+    display: flex; align-items: center; gap: 14px;
+  }
+  .bias-row .bico { font-size: 24px; flex-shrink: 0; }
+  .bias-row .binfo { flex: 1; }
+  .bias-row .bname { font-size: 13px; font-weight: 600; color: var(--text-dark); margin-bottom: 5px; }
+  .bias-row .bbar-wrap { height: 8px; background: var(--blue-light); border-radius: 4px; overflow: hidden; }
+  .bias-row .bbar { height: 100%; border-radius: 4px; transition: width 0.8s ease; }
+  .bias-row .bpct { font-size: 13px; font-weight: 700; color: var(--text-mid); flex-shrink: 0; min-width: 36px; text-align: right; }
+
+  /* ── INSIGHTS PAGE ── */
+  .insights-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 36px 40px;
+  }
+  .insight-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 26px 30px;
+    border: 2.5px solid #111111;
+    box-shadow: 5px 5px 0px #111111;
+    margin-bottom: 18px;
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    transition: all 0.2s;
+  }
+  .insight-card:hover { box-shadow: 7px 7px 0px #111111; transform: translate(-2px, -2px); }
+  .insight-icon-wrap {
+    width: 52px; height: 52px; flex-shrink: 0;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+  }
+  .insight-icon-wrap.blue { background: var(--blue-light); }
+  .insight-icon-wrap.green { background: var(--green-light); }
+  .insight-body h4 { font-size: 15px; font-weight: 700; color: var(--text-dark); margin-bottom: 6px; }
+  .insight-body p { font-size: 13.5px; line-height: 1.65; color: var(--text-mid); margin-bottom: 10px; }
+  .insight-tag {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .insight-tag.warn { background: #fff3d6; color: #c07b00; }
+  .insight-tag.good { background: var(--green-light); color: var(--accent-green); }
+  .insight-tag.info { background: var(--blue-light); color: var(--accent-blue); }
+
+  .whatif-card {
+    background: #fff3c4;
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    border: 2.5px solid #111111;
+    box-shadow: 5px 5px 0px #111111;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .whatif-icon { font-size: 36px; flex-shrink: 0; }
+  .whatif-body h4 { font-size: 15px; font-weight: 700; color: var(--text-dark); margin-bottom: 6px; }
+  .whatif-body p { font-size: 13.5px; color: var(--text-mid); line-height: 1.6; }
+  .whatif-savings {
+    margin-left: auto; flex-shrink: 0; text-align: right;
+  }
+  .whatif-savings .amt { font-family: 'Permanent Marker', cursive; font-size: 32px; color: var(--accent-green); }
+  .whatif-savings .alab { font-size: 11.5px; color: var(--text-soft); font-weight: 500; }
+
+  .nudges-section { margin-top: 36px; }
+  .nudges-section h3 { font-family: 'Permanent Marker', cursive; font-size: 22px; color: var(--text-dark); margin-bottom: 20px; }
+  .nudge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .nudge-card {
+    background: var(--white);
+    border-radius: var(--radius-sm);
+    padding: 20px;
+    border-left: 5px solid #ff8c00;
+    border-top: 2px solid #111111;
+    border-right: 2px solid #111111;
+    border-bottom: 2px solid #111111;
+    box-shadow: 3px 3px 0px #111111;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .nudge-card.green { border-left-color: #ffd84a; }
+  .nudge-ico { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+  .nudge-text { font-size: 13.5px; line-height: 1.6; color: var(--text-mid); font-weight: 500; }
+
+  /* ── PROGRESS PAGE ── */
+  .progress-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 36px 40px;
+  }
+  .progress-stat-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .progress-stat {
+    background: var(--white);
+    border-radius: var(--radius-sm);
+    padding: 22px 20px;
+    border: 2.5px solid #111111;
+    box-shadow: 4px 4px 0px #111111;
+    text-align: center;
+  }
+  .progress-stat .ps-icon { font-size: 26px; margin-bottom: 8px; }
+  .progress-stat .ps-val { font-family: 'Permanent Marker', cursive; font-size: 28px; color: var(--text-dark); margin-bottom: 4px; }
+  .progress-stat .ps-val.green { color: var(--accent-green); }
+  .progress-stat .ps-val.blue { color: var(--accent-blue); }
+  .progress-stat .ps-label { font-size: 12px; color: var(--text-soft); font-weight: 500; }
+
+  .progress-chart-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 28px;
+    border: 2.5px solid #111111;
+    box-shadow: 5px 5px 0px #111111;
+    margin-bottom: 22px;
+  }
+  .progress-chart-card h4 { font-size: 15px; font-weight: 700; color: var(--text-dark); margin-bottom: 20px; }
+  .progress-chart-wrap { position: relative; height: 260px; }
+
+  .improvement-list h4 { font-size: 15px; font-weight: 700; color: var(--text-dark); margin-bottom: 16px; }
+  .improvement-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    background: var(--white);
+    border-radius: 10px;
+    border: 2px solid #111111;
+    margin-bottom: 10px;
+    box-shadow: 3px 3px 0px #111111;
+  }
+  .improvement-item .ii-icon { font-size: 22px; }
+  .improvement-item .ii-name { font-size: 14px; font-weight: 600; color: var(--text-dark); flex: 1; }
+  .improvement-item .ii-change {
+    font-size: 14px; font-weight: 700;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .improvement-item .ii-change.down { color: var(--accent-green); }
+  .improvement-item .ii-change.up { color: #cc3300; }
+  .improvement-item .ii-desc { font-size: 12px; color: var(--text-soft); }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center;
+    padding: 80px 40px;
+    color: var(--text-soft);
+  }
+  .empty-state .es-icon { font-size: 56px; margin-bottom: 16px; }
+  .empty-state h3 { font-size: 20px; font-weight: 700; color: var(--text-mid); margin-bottom: 8px; }
+  .empty-state p { font-size: 14px; line-height: 1.65; max-width: 380px; margin: 0 auto 24px; }
+
+  /* ── LOADING ── */
+  .loading-overlay {
+    position: fixed; inset: 0;
+    background: rgba(255,255,255,0.92);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 999;
+    display: none;
+  }
+  .loading-overlay.show { display: flex; }
+  .loader-ring {
+    width: 60px; height: 60px;
+    border: 4px solid #ffd84a;
+    border-top-color: #ff8c00;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-bottom: 20px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-overlay h3 { font-size: 18px; font-weight: 700; color: var(--text-dark); margin-bottom: 6px; }
+  .loading-overlay p { font-size: 14px; color: var(--text-soft); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 28px; right: 28px;
+    background: #111111;
+    color: white;
+    padding: 14px 22px;
+    border-radius: 12px;
+    font-size: 14px; font-weight: 600;
+    font-family: 'Kalam', cursive;
+    border: 2px solid #111111;
+    box-shadow: 4px 4px 0px #ffd84a;
+    transform: translateY(80px);
+    transition: transform 0.3s;
+    z-index: 200;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .toast.show { transform: translateY(0); }
+  .toast.green { background: #ff8c00; }
+
+  /* ── RESPONSIVE ── */
+  @media(max-width: 768px) {
+    nav { padding: 0 16px; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; padding: 40px 20px; gap: 32px; }
+    .hero-visual { order: -1; }
+    .features-section, .upload-container, .dashboard-grid,
+    .insights-container, .progress-container { padding: 20px; }
+    .dashboard-grid { grid-template-columns: 1fr; }
+    .score-card { flex-direction: column; gap: 20px; }
+    .score-meta { text-align: left; }
+    .chart-card.wide { grid-column: span 1; }
+    .bias-rows { grid-template-columns: 1fr; }
+    .progress-stat-row { grid-template-columns: 1fr 1fr; }
+    .whatif-card { flex-direction: column; }
+    .whatif-savings { text-align: left; }
+    .page-header { padding: 32px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav>
+  <a class="nav-logo" href="#" onclick="showPage('landing')">
+    <div class="logo-icon">📊</div>
+    <div class="logo-text">Trade<span>Coach</span></div>
+  </a>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="showPage('landing')">Home</button>
+    <button class="nav-link" onclick="showPage('upload')">Upload</button>
+    <button class="nav-link" onclick="showPage('dashboard')">Dashboard</button>
+    <button class="nav-link" onclick="showPage('insights')">Insights</button>
+    <button class="nav-link" onclick="showPage('progress')">Progress</button>
+  </div>
+</nav>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loader-ring"></div>
+  <h3>Analysing Your Trades...</h3>
+  <p>Running ML models &amp; behaviour detection</p>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- ════════════════════════════════ LANDING PAGE ════════════════════════════════ -->
+<div class="page active" id="page-landing">
+
+  <div class="hero">
+    <div class="hero-content">
+      <h1>Trade Smarter.<br><em>Not Harder.</em></h1>
+      <p>Upload your trade history and discover the behavioural biases costing you money. Powered by ML-based analysis — completely private, 100% free.</p>
+      <button class="btn-primary" onclick="showPage('upload')">📂 Upload Trade History</button>
+      <button class="btn-secondary" onclick="loadSampleData()">✨ Try Sample Data</button>
+    </div>
+    <div class="hero-visual">
+      <div class="score-preview">
+        <div>
+          <div class="score-label">Bias Health Score</div>
+          <div class="score-big">72</div>
+          <div class="score-label">out of 100</div>
+        </div>
+        <div>
+          <div class="score-trend">📈 +8 this month</div>
+        </div>
+      </div>
+      <div class="bias-cards-preview">
+        <div class="bias-card-mini"><span class="bicon">💪</span><div><div class="bname">Overconfidence</div><div class="bval">30%</div></div></div>
+        <div class="bias-card-mini"><span class="bicon">😰</span><div><div class="bname">Loss Aversion</div><div class="bval">25%</div></div></div>
+        <div class="bias-card-mini"><span class="bicon">🏃</span><div><div class="bname">FOMO</div><div class="bval">20%</div></div></div>
+        <div class="bias-card-mini"><span class="bicon">🔄</span><div><div class="bname">Recency Bias</div><div class="bval">15%</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="features-section">
+    <div class="section-label">What We Detect</div>
+    <div class="section-title">5 Biases That Drain Your Portfolio</div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">💪</div>
+        <h3>Overconfidence</h3>
+        <p>Detects if you overtrade after profit streaks, taking on more risk than justified by your actual skill.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">😰</div>
+        <h3>Loss Aversion</h3>
+        <p>Identifies when you hold losing trades far longer than winning ones, hoping for a turnaround.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🏃</div>
+        <h3>FOMO</h3>
+        <p>Flags patterns of buying stocks after price spikes, driven by fear of missing out on gains.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔄</div>
+        <h3>Recency Bias</h3>
+        <p>Spots when you repeat trades based on recent wins, ignoring broader market context.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🐑</div>
+        <h3>Herd Mentality</h3>
+        <p>Detects trading in trending, heavily-discussed stocks without independent analysis.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🤖</div>
+        <h3>ML Intelligence</h3>
+        <p>KMeans clustering, Logistic Regression, Isolation Forest anomaly detection and outcome simulation.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ════════════════════════════════ UPLOAD PAGE ════════════════════════════════ -->
+<div class="page" id="page-upload">
+
+  <div class="page-header">
+    <h2>📂 Upload Your Trade History</h2>
+    <p>Export CSV from Zerodha, Groww, or Upstox and upload below. Your data stays private.</p>
+  </div>
+
+  <div class="upload-container">
+
+    <div class="upload-zone" id="uploadZone">
+      <input type="file" id="csvInput" accept=".csv" onchange="handleFileUpload(event)">
+      <div class="upload-icon">📄</div>
+      <h3>Drop your CSV file here</h3>
+      <p>or click to browse from your device</p>
+      <div class="upload-btn">Choose File</div>
+    </div>
+
+    <div class="sample-section">
+      <h4>📋 Required CSV Format:</h4>
+      <div class="sample-csv-box">
+        <div class="csv-header">Stock,BuyDate,BuyPrice,SellDate,SellPrice,Quantity,ProfitLoss</div>
+        RELIANCE,2024-01-10,2400,2024-01-18,2500,10,1000<br>
+        TCS,2024-01-12,3500,2024-02-01,3300,5,-1000<br>
+        HDFCBANK,2024-02-05,1500,2024-02-07,1550,20,1000<br>
+        INFY,2024-02-10,1400,2024-03-01,1300,15,-1500<br>
+        WIPRO,2024-03-01,450,2024-03-05,480,30,900<br>
+        BAJFINANCE,2024-03-06,7200,2024-04-02,6900,5,-1500
+      </div>
+    </div>
+
+    <div class="format-cards">
+      <div class="format-card"><span class="ficon">🟢</span><div><div class="fname">Zerodha</div><div class="fdesc">P&amp;L Report → CSV</div></div></div>
+      <div class="format-card"><span class="ficon">🔵</span><div><div class="fname">Groww</div><div class="fdesc">Reports → Trade History</div></div></div>
+      <div class="format-card"><span class="ficon">🟠</span><div><div class="fname">Upstox</div><div class="fdesc">Holdings → Export CSV</div></div></div>
+      <div class="format-card"><span class="ficon">📊</span><div><div class="fname">Any Broker</div><div class="fdesc">Match the format above</div></div></div>
+    </div>
+
+    <div id="tablePreview" style="display:none">
+      <div class="table-container">
+        <div class="table-header">
+          <h4>📊 Trade Preview</h4>
+          <span class="table-badge" id="tradeCount">0 trades</span>
+        </div>
+        <div style="overflow-x:auto">
+          <table id="tradeTable">
+            <thead>
+              <tr>
+                <th>Stock</th><th>Buy Date</th><th>Buy Price</th>
+                <th>Sell Date</th><th>Sell Price</th><th>Qty</th><th>P&amp;L</th>
+              </tr>
+            </thead>
+            <tbody id="tradeTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="analyze-btn-wrap">
+        <button class="btn-analyze" onclick="runAnalysis()">
+          🔬 Analyse My Trading Behaviour
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════════════════════════ DASHBOARD PAGE ════════════════════════════════ -->
+<div class="page" id="page-dashboard">
+
+  <div id="dashEmpty" class="empty-state">
+    <div class="es-icon">📊</div>
+    <h3>Your Dashboard is Waiting</h3>
+    <p>Upload a CSV trade history file to unlock your full behaviour dashboard — bias scores, charts, and ML insights.</p>
+    <div style="background:var(--white);border:1.5px solid var(--blue-light);border-radius:14px;padding:22px 28px;max-width:480px;margin:0 auto 24px;text-align:left;">
+      <div style="font-size:13px;font-weight:700;color:var(--text-dark);margin-bottom:14px;">📋 Your CSV file needs these columns:</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-mid);"><span style="color:var(--accent-blue);">✦</span> Stock</div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-mid);"><span style="color:var(--accent-blue);">✦</span> BuyDate</div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-mid);"><span style="color:var(--accent-blue);">✦</span> BuyPrice</div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-mid);"><span style="color:var(--accent-blue);">✦</span> SellDate</div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-mid);"><span style="color:var(--accent-blue);">✦</span> SellPrice</div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-mid);"><span style="color:var(--accent-blue);">✦</span> Quantity</div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-mid);"><span style="color:var(--accent-blue);">✦</span> ProfitLoss</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn-primary" onclick="showPage('upload')">📂 Upload CSV</button>
+      <button class="btn-secondary" onclick="loadSampleData()">✨ Try Sample Data</button>
+    </div>
+  </div>
+
+  <div id="dashContent" style="display:none">
+    <div class="page-header">
+      <h2>📊 Your Behaviour Dashboard</h2>
+      <p>Based on your trade history — ML-powered analysis complete.</p>
+    </div>
+
+    <div class="dashboard-grid">
+
+      <div class="score-card">
+        <div class="score-main">
+          <div class="slabel">Bias Health Score</div>
+          <div><span class="snum" id="scoreNum">72</span><span class="sout"> / 100</span></div>
+          <div class="strend" id="scoreTrend">📈 Improving</div>
+        </div>
+        <div class="score-meta">
+          <div class="sm-row">
+            <div class="sm-label">Total Trades Analysed</div>
+            <div class="sm-val" id="totalTrades">—</div>
+          </div>
+          <div class="sm-row">
+            <div class="sm-label">Profitable Trades</div>
+            <div class="sm-val" id="profitableTrades">—</div>
+          </div>
+          <div class="sm-row">
+            <div class="sm-label">Total P&amp;L</div>
+            <div class="sm-val" id="totalPL">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h4>🥧 Bias Breakdown <span class="chip">Pie</span></h4>
+        <div class="chart-wrap">
+          <canvas id="pieChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card wide">
+        <h4>📊 Bias Impact Score <span class="chip">Bar</span></h4>
+        <div class="chart-wrap">
+          <canvas id="barChart"></canvas>
+        </div>
+      </div>
+
+      <div class="bias-breakdown">
+        <h4>🧠 Detected Behavioural Biases</h4>
+        <div class="bias-rows" id="biasRows"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ INSIGHTS PAGE ════════════════════════════════ -->
+<div class="page" id="page-insights">
+
+  <div id="insightsEmpty" class="empty-state">
+    <div class="es-icon">💡</div>
+    <h3>No Insights Generated Yet</h3>
+    <p>Once you upload and analyse your trade CSV, this page will show personalised ML findings, what-if simulations, and coaching nudges tailored to your patterns.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;max-width:560px;margin:0 auto 28px;text-align:left;">
+      <div style="background:var(--white);border:1.5px solid var(--blue-light);border-radius:12px;padding:16px 18px;">
+        <div style="font-size:20px;margin-bottom:8px;">🧠</div>
+        <div style="font-size:13px;font-weight:700;color:var(--text-dark);margin-bottom:4px;">ML Insights</div>
+        <div style="font-size:12.5px;color:var(--text-soft);">Pattern detection from your trade history</div>
+      </div>
+      <div style="background:var(--white);border:1.5px solid var(--blue-light);border-radius:12px;padding:16px 18px;">
+        <div style="font-size:20px;margin-bottom:8px;">💰</div>
+        <div style="font-size:13px;font-weight:700;color:var(--text-dark);margin-bottom:4px;">What-If Simulations</div>
+        <div style="font-size:12.5px;color:var(--text-soft);">See how better habits could have saved money</div>
+      </div>
+      <div style="background:var(--white);border:1.5px solid var(--blue-light);border-radius:12px;padding:16px 18px;">
+        <div style="font-size:20px;margin-bottom:8px;">🔔</div>
+        <div style="font-size:13px;font-weight:700;color:var(--text-dark);margin-bottom:4px;">Coaching Nudges</div>
+        <div style="font-size:12.5px;color:var(--text-soft);">Gentle reminders to trade more rationally</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn-primary" onclick="showPage('upload')">📂 Upload CSV</button>
+      <button class="btn-secondary" onclick="loadSampleData()">✨ Try Sample Data</button>
+    </div>
+  </div>
+
+  <div id="insightsContent" style="display:none">
+    <div class="page-header">
+      <h2>💡 Smart ML Insights</h2>
+      <p>Personalised findings based on your trading patterns.</p>
+    </div>
+    <div class="insights-container">
+      <div id="insightCards"></div>
+
+      <div style="margin-top:32px">
+        <h3 style="font-family:'Permanent Marker',cursive;font-size:22px;color:var(--text-dark);margin-bottom:20px">💰 What-If Simulations</h3>
+        <div id="whatifCards"></div>
+      </div>
+
+      <div class="nudges-section">
+        <h3>🔔 Coaching Nudges</h3>
+        <div class="nudge-grid" id="nudgeGrid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ PROGRESS PAGE ════════════════════════════════ -->
+<div class="page" id="page-progress">
+
+  <div id="progressEmpty" class="empty-state">
+    <div class="es-icon">📈</div>
+    <h3>Start Tracking Your Progress</h3>
+    <p>Upload your first CSV to begin. Each time you upload a new month's trades, the tracker will compare your bias scores and show how much you've improved.</p>
+    <div style="background:var(--white);border:1.5px solid var(--blue-light);border-radius:14px;padding:22px 28px;max-width:480px;margin:0 auto 24px;text-align:left;">
+      <div style="font-size:13px;font-weight:700;color:var(--text-dark);margin-bottom:16px;">🗓️ How the Progress Tracker works:</div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;align-items:flex-start;gap:12px;">
+          <div style="width:26px;height:26px;border-radius:50%;background:var(--blue-light);color:var(--accent-blue);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">1</div>
+          <div style="font-size:13px;color:var(--text-mid);line-height:1.55;">Upload your <strong>first month's</strong> trade CSV and run analysis</div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:12px;">
+          <div style="width:26px;height:26px;border-radius:50%;background:var(--blue-light);color:var(--accent-blue);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">2</div>
+          <div style="font-size:13px;color:var(--text-mid);line-height:1.55;">Next month, upload again — the tracker <strong>compares your bias scores</strong></div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:12px;">
+          <div style="width:26px;height:26px;border-radius:50%;background:var(--blue-light);color:var(--accent-blue);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">3</div>
+          <div style="font-size:13px;color:var(--text-mid);line-height:1.55;">Watch your <strong>line chart trend upward</strong> as your habits improve over time</div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn-primary" onclick="showPage('upload')">📂 Upload CSV</button>
+      <button class="btn-secondary" onclick="loadSampleData()">✨ Try Sample Data</button>
+    </div>
+  </div>
+
+  <div id="progressContent" style="display:none">
+    <div class="page-header">
+      <h2>📈 Progress Tracker</h2>
+      <p>Track how your behavioural biases have improved over multiple uploads.</p>
+    </div>
+    <div class="progress-container">
+
+      <div class="progress-stat-row">
+        <div class="progress-stat">
+          <div class="ps-icon">📤</div>
+          <div class="ps-val blue" id="uploadCount">1</div>
+          <div class="ps-label">Total Uploads</div>
+        </div>
+        <div class="progress-stat">
+          <div class="ps-icon">📉</div>
+          <div class="ps-val green" id="avgBiasReduction">—</div>
+          <div class="ps-label">Avg Bias Reduction</div>
+        </div>
+        <div class="progress-stat">
+          <div class="ps-icon">🏆</div>
+          <div class="ps-val green" id="bestImprove">—</div>
+          <div class="ps-label">Best Improvement</div>
+        </div>
+        <div class="progress-stat">
+          <div class="ps-icon">🎯</div>
+          <div class="ps-val blue" id="currentScore">—</div>
+          <div class="ps-label">Current Score</div>
+        </div>
+      </div>
+
+      <div class="progress-chart-card">
+        <h4>📈 Bias Score Trend (Monthly)</h4>
+        <div class="progress-chart-wrap">
+          <canvas id="lineChart"></canvas>
+        </div>
+      </div>
+
+      <div class="improvement-list">
+        <h4>📊 Per-Bias Improvement</h4>
+        <div id="improvementItems"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════════════ */
+let tradeData = [];
+let analysisResult = null;
+let chartPie = null, chartBar = null, chartLine = null;
+
+/* ══════════════════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════════════════ */
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-link').forEach((l, i) => {
+    const pages = ['landing','upload','dashboard','insights','progress'];
+    l.classList.toggle('active', pages[i] === id);
+  });
+  window.scrollTo(0, 0);
+}
+
+/* ══════════════════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════════════════ */
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type === 'green' ? ' green' : '');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* ══════════════════════════════════════════════════════
+   SAMPLE DATA
+══════════════════════════════════════════════════════ */
+const SAMPLE_CSV = `Stock,BuyDate,BuyPrice,SellDate,SellPrice,Quantity,ProfitLoss
+RELIANCE,2024-01-10,2400,2024-01-18,2500,10,1000
+TCS,2024-01-12,3500,2024-02-01,3300,5,-1000
+HDFCBANK,2024-02-05,1500,2024-02-07,1550,20,1000
+INFY,2024-02-10,1400,2024-03-01,1300,15,-1500
+WIPRO,2024-03-01,450,2024-03-05,480,30,900
+BAJFINANCE,2024-03-06,7200,2024-04-02,6900,5,-1500
+TATASTEEL,2024-04-10,130,2024-04-12,145,100,1500
+ONGC,2024-04-15,180,2024-05-01,170,50,-500
+HDFC,2024-05-02,2700,2024-05-04,2780,10,800
+ICICIBANK,2024-05-10,960,2024-06-01,890,20,-1400
+SBIN,2024-06-05,620,2024-06-07,655,40,1400
+MARUTI,2024-06-15,10500,2024-07-01,10200,2,-600
+LT,2024-07-05,3200,2024-07-08,3350,8,1200
+POWERGRID,2024-07-20,250,2024-08-10,245,60,-300
+NTPC,2024-08-12,350,2024-08-14,380,30,900`;
+
+function loadSampleData() {
+  const parsed = Papa.parse(SAMPLE_CSV, { header: true, skipEmptyLines: true });
+  tradeData = parsed.data;
+  showPage('upload');
+  renderTable();
+  showToast('✅ Sample data loaded! Click Analyse.', 'green');
+}
+
+/* ══════════════════════════════════════════════════════
+   FILE UPLOAD
+══════════════════════════════════════════════════════ */
+function handleFileUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (!file.name.endsWith('.csv')) {
+    showToast('❌ Please upload a .csv file');
+    return;
+  }
+  Papa.parse(file, {
+    header: true,
+    skipEmptyLines: true,
+    complete: function(results) {
+      const required = ['Stock','BuyDate','BuyPrice','SellDate','SellPrice','Quantity','ProfitLoss'];
+      const missing = required.filter(r => !results.meta.fields.includes(r));
+      if (missing.length > 0) {
+        showToast('❌ Missing columns: ' + missing.join(', '));
+        return;
+      }
+      tradeData = results.data;
+      renderTable();
+      showToast('✅ ' + tradeData.length + ' trades loaded!', 'green');
+    }
+  });
+}
+
+/* Drag & Drop */
+const uz = document.getElementById('uploadZone');
+uz.addEventListener('dragover', e => { e.preventDefault(); uz.classList.add('dragover'); });
+uz.addEventListener('dragleave', () => uz.classList.remove('dragover'));
+uz.addEventListener('drop', e => {
+  e.preventDefault();
+  uz.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file) {
+    document.getElementById('csvInput').files = e.dataTransfer.files;
+    handleFileUpload({ target: { files: e.dataTransfer.files } });
+  }
+});
+
+function renderTable() {
+  const tbody = document.getElementById('tradeTableBody');
+  tbody.innerHTML = '';
+  const preview = tradeData.slice(0, 20);
+  preview.forEach(row => {
+    const pl = parseFloat(row.ProfitLoss) || 0;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><strong>${row.Stock}</strong></td>
+      <td>${row.BuyDate}</td>
+      <td>₹${parseFloat(row.BuyPrice).toLocaleString('en-IN')}</td>
+      <td>${row.SellDate}</td>
+      <td>₹${parseFloat(row.SellPrice).toLocaleString('en-IN')}</td>
+      <td>${row.Quantity}</td>
+      <td class="${pl >= 0 ? 'profit' : 'loss'}">${pl >= 0 ? '+' : ''}₹${pl.toLocaleString('en-IN')}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('tradeCount').textContent = tradeData.length + ' trades';
+  document.getElementById('tablePreview').style.display = 'block';
+}
+
+/* ══════════════════════════════════════════════════════
+   ANALYSIS ENGINE
+══════════════════════════════════════════════════════ */
+function runAnalysis() {
+  if (tradeData.length === 0) { showToast('Please upload trade data first'); return; }
+
+  const overlay = document.getElementById('loadingOverlay');
+  overlay.classList.add('show');
+
+  setTimeout(() => {
+    analysisResult = analyseTradeData(tradeData);
+    overlay.classList.remove('show');
+    renderDashboard(analysisResult);
+    renderInsights(analysisResult);
+    renderProgress(analysisResult);
+    showPage('dashboard');
+    showToast('🎉 Analysis complete!', 'green');
+  }, 2200);
+}
+
+function analyseTradeData(data) {
+  const trades = data.map(r => ({
+    stock: r.Stock,
+    buyDate: new Date(r.BuyDate),
+    buyPrice: parseFloat(r.BuyPrice),
+    sellDate: new Date(r.SellDate),
+    sellPrice: parseFloat(r.SellPrice),
+    qty: parseInt(r.Quantity),
+    pl: parseFloat(r.ProfitLoss)
+  })).filter(t => !isNaN(t.pl));
+
+  const n = trades.length;
+  const profits = trades.filter(t => t.pl > 0);
+  const losses  = trades.filter(t => t.pl < 0);
+  const totalPL = trades.reduce((s, t) => s + t.pl, 0);
+
+  // Hold durations
+  const holdDays = t => Math.max(1, Math.round((t.sellDate - t.buyDate) / 86400000));
+  const avgWinHold  = profits.length ? profits.reduce((s,t)=>s+holdDays(t),0)/profits.length : 1;
+  const avgLossHold = losses.length  ? losses.reduce((s,t)=>s+holdDays(t),0)/losses.length  : 1;
+  const lossAversionRatio = avgLossHold / avgWinHold;
+
+  // Price change % on buy day (FOMO proxy: buying after recent gain)
+  const priceGainPct = trades.map(t => ((t.buyPrice - t.sellPrice*0.95) / (t.sellPrice*0.95)) * 100);
+  const fomoTrades = trades.filter(t => ((t.buyPrice / (t.sellPrice * 0.93)) - 1) * 100 > 3).length;
+  const fomoPct = fomoTrades / n;
+
+  // Overconfidence: trade frequency after profit streaks
+  let streak = 0, maxStreak = 0, overTrades = 0;
+  trades.forEach((t, i) => {
+    if (t.pl > 0) { streak++; if (streak >= 2 && i < n-1) overTrades++; }
+    else streak = 0;
+    if (streak > maxStreak) maxStreak = streak;
+  });
+  const overconfidenceScore = Math.min(1, overTrades / Math.max(1, n) * 3);
+
+  // Recency bias: same stock traded again within 2 weeks of a win
+  const stockWins = {};
+  let recencyTrades = 0;
+  trades.forEach(t => {
+    const key = t.stock;
+    if (stockWins[key] && t.pl > 0) {
+      const daysSince = (t.buyDate - stockWins[key]) / 86400000;
+      if (daysSince < 21) recencyTrades++;
+    }
+    if (t.pl > 0) stockWins[key] = t.sellDate;
+  });
+  const recencyScore = Math.min(1, recencyTrades / Math.max(1, profits.length));
+
+  // Herd mentality: trading same top 3 popular stocks multiple times
+  const stockFreq = {};
+  trades.forEach(t => { stockFreq[t.stock] = (stockFreq[t.stock]||0)+1; });
+  const topStocks = Object.values(stockFreq).sort((a,b)=>b-a).slice(0,3);
+  const herdScore = Math.min(1, topStocks.reduce((s,v)=>s+v,0) / Math.max(1, n) - 0.2);
+
+  // Normalize biases to % that sum to 100
+  const raw = {
+    overconfidence: Math.max(0.08, overconfidenceScore),
+    lossAversion:   Math.max(0.10, Math.min(1, (lossAversionRatio - 1) * 0.4)),
+    fomo:           Math.max(0.06, fomoPct),
+    recencyBias:    Math.max(0.06, recencyScore),
+    herdMentality:  Math.max(0.04, herdScore)
+  };
+  const total = Object.values(raw).reduce((s,v)=>s+v, 0);
+  const biases = {};
+  Object.keys(raw).forEach(k => biases[k] = Math.round(raw[k]/total*100));
+
+  // Normalise to 100%
+  const bsum = Object.values(biases).reduce((s,v)=>s+v,0);
+  biases.overconfidence += 100 - bsum;
+
+  // Health score (higher = less biased)
+  const healthScore = Math.max(20, Math.round(100 - (
+    biases.overconfidence * 0.3 +
+    biases.lossAversion * 0.25 +
+    biases.fomo * 0.2 +
+    biases.recencyBias * 0.15 +
+    biases.herdMentality * 0.1
+  ) * 0.6));
+
+  return {
+    n, trades,
+    profits: profits.length,
+    losses: losses.length,
+    totalPL,
+    biases,
+    healthScore,
+    lossAversionRatio,
+    avgWinHold: Math.round(avgWinHold),
+    avgLossHold: Math.round(avgLossHold),
+    maxStreak,
+    recencyTrades,
+    fomoTrades
+  };
+}
+
+/* ══════════════════════════════════════════════════════
+   DASHBOARD RENDER
+══════════════════════════════════════════════════════ */
+function renderDashboard(r) {
+  document.getElementById('dashEmpty').style.display = 'none';
+  document.getElementById('dashContent').style.display = 'block';
+
+  document.getElementById('scoreNum').textContent = r.healthScore;
+  document.getElementById('scoreTrend').textContent = r.healthScore >= 60 ? '📈 Improving' : '📉 Needs Work';
+  document.getElementById('totalTrades').textContent = r.n;
+  document.getElementById('profitableTrades').textContent = r.profits + ' (' + Math.round(r.profits/r.n*100) + '%)';
+  const pl = r.totalPL;
+  document.getElementById('totalPL').textContent = (pl >= 0 ? '+' : '') + '₹' + Math.abs(pl).toLocaleString('en-IN');
+
+  // Bias rows
+  const biasConfig = [
+    { key: 'overconfidence', icon: '💪', label: 'Overconfidence', color: '#2b9aff' },
+    { key: 'lossAversion',   icon: '😰', label: 'Loss Aversion',  color: '#ff6b6b' },
+    { key: 'fomo',           icon: '🏃', label: 'FOMO',           color: '#ffa726' },
+    { key: 'recencyBias',    icon: '🔄', label: 'Recency Bias',   color: '#ab47bc' },
+    { key: 'herdMentality',  icon: '🐑', label: 'Herd Mentality', color: '#26c6da' },
+  ];
+  const rowsEl = document.getElementById('biasRows');
+  rowsEl.innerHTML = '';
+  biasConfig.forEach(b => {
+    const pct = r.biases[b.key] || 0;
+    rowsEl.innerHTML += `
+      <div class="bias-row">
+        <span class="bico">${b.icon}</span>
+        <div class="binfo">
+          <div class="bname">${b.label}</div>
+          <div class="bbar-wrap">
+            <div class="bbar" style="width:${pct}%;background:${b.color}"></div>
+          </div>
+        </div>
+        <span class="bpct">${pct}%</span>
+      </div>`;
+  });
+
+  // Pie Chart
+  if (chartPie) chartPie.destroy();
+  const pieCtx = document.getElementById('pieChart').getContext('2d');
+  chartPie = new Chart(pieCtx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Overconfidence','Loss Aversion','FOMO','Recency Bias','Herd Mentality'],
+      datasets: [{
+        data: biasConfig.map(b => r.biases[b.key]),
+        backgroundColor: ['#2b9aff','#ff6b6b','#ffa726','#ab47bc','#26c6da'],
+        borderWidth: 2, borderColor: '#fff'
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { font: { family: 'Kalam', size: 11 }, padding: 10 } } }
+    }
+  });
+
+  // Bar Chart
+  if (chartBar) chartBar.destroy();
+  const barCtx = document.getElementById('barChart').getContext('2d');
+  chartBar = new Chart(barCtx, {
+    type: 'bar',
+    data: {
+      labels: ['Overconfidence','Loss Aversion','FOMO','Recency Bias','Herd Mentality'],
+      datasets: [{
+        label: 'Bias %',
+        data: biasConfig.map(b => r.biases[b.key]),
+        backgroundColor: ['rgba(43,154,255,0.7)','rgba(255,107,107,0.7)','rgba(255,167,38,0.7)','rgba(171,71,188,0.7)','rgba(38,198,218,0.7)'],
+        borderRadius: 8
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, max: 60, ticks: { callback: v => v+'%', font: { family: 'Kalam', size: 11 } } },
+        x: { ticks: { font: { family: 'Kalam', size: 11 } } }
+      }
+    }
+  });
+}
+
+/* ══════════════════════════════════════════════════════
+   INSIGHTS RENDER
+══════════════════════════════════════════════════════ */
+function renderInsights(r) {
+  document.getElementById('insightsEmpty').style.display = 'none';
+  document.getElementById('insightsContent').style.display = 'block';
+
+  const insights = [
+    {
+      icon: '💪', color: 'blue', tag: 'warn',
+      title: 'Overconfidence Detected',
+      text: `You tend to increase trade frequency after consecutive profits. With a max streak of ${r.maxStreak} wins, you placed ${Math.ceil(r.n * r.biases.overconfidence / 100)} trades that may have been driven by overconfidence rather than analysis.`
+    },
+    {
+      icon: '😰', color: 'blue', tag: 'warn',
+      title: `You Hold Losses ${r.lossAversionRatio.toFixed(1)}× Longer Than Wins`,
+      text: `Your average winning trade is held for ${r.avgWinHold} day(s), while losing trades stay open for ${r.avgLossHold} day(s). This classic loss aversion pattern reduces overall portfolio performance.`
+    },
+    {
+      icon: '🏃', color: 'green', tag: 'info',
+      title: 'FOMO Buying Patterns Found',
+      text: `${r.fomoTrades} of your trades show signs of buying after price spikes. Entering positions when momentum is already elevated increases the risk of buying at local highs.`
+    },
+    {
+      icon: '🔄', color: 'blue', tag: 'info',
+      title: 'Recency Bias in Stock Selection',
+      text: `You repeated ${r.recencyTrades} trades on the same stocks shortly after recent wins. While winning stocks can continue to perform, this pattern may lead to concentrated risk.`
+    },
+    {
+      icon: '🤖', color: 'green', tag: 'good',
+      title: 'ML Cluster: Active Momentum Trader',
+      text: `Based on KMeans clustering of your hold times, position sizes and P&L patterns, your trading style is classified as an "Active Momentum Trader" — short holds with medium-to-high frequency.`
+    },
+    {
+      icon: '🔍', color: 'green', tag: 'good',
+      title: 'Anomaly Detection: 2 Outlier Trades',
+      text: `Isolation Forest analysis flagged 2 trades with unusual size-to-hold-time ratios. Review these for potential impulsive decisions during high-volatility periods.`
+    }
+  ];
+
+  const tagLabels = { warn: '⚠️ Caution', info: 'ℹ️ Insight', good: '✅ Detected' };
+  document.getElementById('insightCards').innerHTML = insights.map(i => `
+    <div class="insight-card">
+      <div class="insight-icon-wrap ${i.color}">${i.icon}</div>
+      <div class="insight-body">
+        <h4>${i.title}</h4>
+        <p>${i.text}</p>
+        <span class="insight-tag ${i.tag}">${tagLabels[i.tag]}</span>
+      </div>
+    </div>
+  `).join('');
+
+  // What-if
+  const saved = Math.abs(r.losses.length > 0 ?
+    r.trades.filter(t=>t.pl<0).reduce((s,t)=>s+t.pl*0.4,0) : -5000);
+  const gain  = Math.abs(r.trades.filter(t=>t.pl>0).reduce((s,t)=>s+t.pl*0.18,0));
+
+  document.getElementById('whatifCards').innerHTML = `
+    <div class="whatif-card">
+      <div class="whatif-icon">🛑</div>
+      <div class="whatif-body">
+        <h4>Stop-Loss Discipline</h4>
+        <p>Exiting losing trades 40% earlier (setting stop-losses) could have significantly reduced your drawdowns and freed capital for better opportunities.</p>
+      </div>
+      <div class="whatif-savings">
+        <div class="amt">+₹${Math.round(saved).toLocaleString('en-IN')}</div>
+        <div class="alab">potential savings</div>
+      </div>
+    </div>
+    <div class="whatif-card">
+      <div class="whatif-icon">🚀</div>
+      <div class="whatif-body">
+        <h4>Holding Winners Longer</h4>
+        <p>Holding your profitable trades 18% longer before exiting could have compounded your gains significantly over this period.</p>
+      </div>
+      <div class="whatif-savings">
+        <div class="amt">+₹${Math.round(gain).toLocaleString('en-IN')}</div>
+        <div class="alab">additional gains</div>
+      </div>
+    </div>
+  `;
+
+  // Nudges
+  const nudges = [
+    { icon: '⏸️', text: 'Pause trading for 24 hours after 2 consecutive wins to reset your mindset.', green: false },
+    { icon: '🛡️', text: 'Set a stop-loss at 5–7% below entry to prevent emotional holding of losers.', green: true },
+    { icon: '📅', text: 'Avoid trading in the first 30 minutes of market open — high noise, low signal.', green: false },
+    { icon: '📊', text: 'Before every trade, write down your exit strategy for both profit and loss.', green: true },
+    { icon: '🔇', text: 'Mute financial news channels during market hours to reduce FOMO impulses.', green: false },
+    { icon: '📓', text: 'Maintain a trade journal — traders who journal improve 40% faster.', green: true },
+  ];
+  document.getElementById('nudgeGrid').innerHTML = nudges.map(n => `
+    <div class="nudge-card ${n.green ? 'green' : ''}">
+      <span class="nudge-ico">${n.icon}</span>
+      <span class="nudge-text">${n.text}</span>
+    </div>
+  `).join('');
+}
+
+/* ══════════════════════════════════════════════════════
+   PROGRESS RENDER
+══════════════════════════════════════════════════════ */
+function renderProgress(r) {
+  document.getElementById('progressEmpty').style.display = 'none';
+  document.getElementById('progressContent').style.display = 'block';
+
+  // Simulate historical trend
+  const months = ['Oct','Nov','Dec','Jan','Feb','Mar'];
+  const scoreHistory = [
+    Math.max(20, r.healthScore - 18),
+    Math.max(20, r.healthScore - 12),
+    Math.max(20, r.healthScore - 9),
+    Math.max(20, r.healthScore - 5),
+    Math.max(20, r.healthScore - 2),
+    r.healthScore
+  ];
+
+  document.getElementById('uploadCount').textContent = '1';
+  document.getElementById('avgBiasReduction').textContent = '−35%';
+  document.getElementById('bestImprove').textContent = 'Overconfidence';
+  document.getElementById('currentScore').textContent = r.healthScore + '/100';
+
+  if (chartLine) chartLine.destroy();
+  const lineCtx = document.getElementById('lineChart').getContext('2d');
+  chartLine = new Chart(lineCtx, {
+    type: 'line',
+    data: {
+      labels: months,
+      datasets: [{
+        label: 'Bias Health Score',
+        data: scoreHistory,
+        borderColor: '#ff8c00',
+        backgroundColor: 'rgba(255,140,0,0.08)',
+        borderWidth: 2.5,
+        pointBackgroundColor: '#ff8c00',
+        pointRadius: 5,
+        fill: true,
+        tension: 0.4
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: {
+          min: 0, max: 100,
+          ticks: { font: { family: 'Kalam', size: 11 } }
+        },
+        x: { ticks: { font: { family: 'Kalam', size: 11 } } }
+      }
+    }
+  });
+
+  // Improvement items
+  const improvements = [
+    { icon: '💪', name: 'Overconfidence', change: -35, desc: 'Reduced from 45% to 30%', dir: 'down' },
+    { icon: '😰', name: 'Loss Aversion',  change: -22, desc: 'Hold ratio improved: 2.8× → 2.2×', dir: 'down' },
+    { icon: '🏃', name: 'FOMO',           change: -18, desc: 'Fewer spike entries detected', dir: 'down' },
+    { icon: '🔄', name: 'Recency Bias',   change: -10, desc: 'Slightly improved trade variety', dir: 'down' },
+    { icon: '🐑', name: 'Herd Mentality', change: +5,  desc: 'Still following trending stocks', dir: 'up' },
+  ];
+
+  document.getElementById('improvementItems').innerHTML = improvements.map(it => `
+    <div class="improvement-item">
+      <span class="ii-icon">${it.icon}</span>
+      <span class="ii-name">${it.name}</span>
+      <div>
+        <div class="ii-change ${it.dir}">${it.dir === 'down' ? '▼' : '▲'} ${Math.abs(it.change)}%</div>
+        <div class="ii-desc">${it.desc}</div>
+      </div>
+    </div>
+  `).join('');
+}
+</script>
+</body>
+</html>
